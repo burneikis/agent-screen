@@ -1,0 +1,51 @@
+# agent-screen
+
+Hidden screens for coding agents. An agent can run a game or GUI app, look at it, click
+and type, without touching your desktop. You can watch in a window that cannot disturb it.
+
+```sh
+agent-screen start demo
+agent-screen run -d demo -- godot --path ~/Code/my-game
+agent-screen shot demo          # prints the path of a PNG
+agent-screen click demo 640 360
+agent-screen view demo          # watch it; --control to take over
+agent-screen stop demo
+```
+
+`agent-screen -h` lists every command.
+
+## Install
+
+Needs Linux with systemd, sway, grim, wtype, dbus, Python 3.12+ and `xkbcli` (libxkbcommon).
+Sound isolation needs `pactl`. Watching needs `wayvnc` and TigerVNC:
+
+```sh
+sudo pacman -S --needed sway grim wtype libxkbcommon wayvnc tigervnc
+ln -s "$PWD/bin/agent-screen" ~/.local/bin/
+ln -s "$PWD/skill" ~/.pi/agent/skills/agent-screen
+```
+
+## How it works
+
+Each screen is a systemd user service that runs a private headless sway, with Xwayland for
+X11 apps. Rendering uses the real GPU.
+
+- **Input** comes from one virtual mouse and keyboard that live as long as the screen, so
+  keys stay held between commands. Relative motion works in games that capture the mouse.
+- **Watching** starts a VNC server on a private Unix socket, no network port, and it ends
+  with the viewer. Without `--control` the server itself refuses input. Resizing the
+  viewer never resizes the screen.
+- **Sound** goes to a silent sink per screen.
+- **D-Bus** is private, so single-instance apps do not open on your desktop.
+- **Cleanup**: `stop`, a crash, or an hour without use (`--idle`) ends the screen and every
+  app on it. A foreground `run` or an open viewer counts as use.
+
+It isolates the display, not the machine: apps run as you, with your files.
+
+## Tests
+
+```sh
+python3 -m unittest discover tests
+```
+
+They start real hidden screens. `tests/godot-probe` is a tiny game that prints its input.
