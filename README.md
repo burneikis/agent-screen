@@ -20,13 +20,31 @@ to fit. Click one to watch it, Ctrl+click to control it.
 ## Install
 
 Needs Linux with systemd, sway, grim, wtype, dbus, Python 3.12+ and `xkbcli` (libxkbcommon).
-Sound isolation needs `pactl`. Watching needs `wayvnc` and TigerVNC, and the
-wall needs GTK 4 with PyGObject:
+X11 apps need Xwayland, and sound isolation needs `pactl` (libpulse). Watching needs `wayvnc`
+and TigerVNC, and the wall needs GTK 4 with PyGObject.
+
+Tested only on Arch Linux with sway 1.12. On Arch:
 
 ```sh
-sudo pacman -S --needed sway grim wtype libxkbcommon wayvnc tigervnc gtk4 python-gobject
+sudo pacman -S --needed sway grim wtype dbus python libxkbcommon xorg-xwayland libpulse \
+    wayvnc tigervnc gtk4 python-gobject
+```
+
+Other distributions have the same tools under other package names. Then, with `~/.local/bin`
+on your `PATH`:
+
+```sh
+git clone https://github.com/burneikis/agent-screen.git
+cd agent-screen
+mkdir -p ~/.local/bin
 ln -s "$PWD/bin/agent-screen" ~/.local/bin/
-ln -s "$PWD/skill" ~/.pi/agent/skills/agent-screen
+```
+
+Link the skill into your agent's skills directory, so the agent knows how to use it:
+
+```sh
+mkdir -p ~/.claude/skills && ln -s "$PWD/skill" ~/.claude/skills/agent-screen      # Claude Code
+mkdir -p ~/.pi/agent/skills && ln -s "$PWD/skill" ~/.pi/agent/skills/agent-screen  # pi
 ```
 
 ## How it works

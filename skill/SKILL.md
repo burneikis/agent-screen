@@ -26,4 +26,4 @@ Also `move drag scroll type key keydown keyup mousedown mouseup look windows`; s
 - Sound is silent (`--sound` to hear it) and D-Bus is private, so no keyring or portals (`--real-bus`).
 - Files are not isolated: use temp dirs for test data.
 
-Source: `~/Code/agent-screen`.
+Source: https://github.com/burneikis/agent-screen

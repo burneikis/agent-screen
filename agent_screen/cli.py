@@ -301,3 +301,8 @@ def main() -> int:
     except ScreenError as error:
         print(f"agent-screen: {error}", file=sys.stderr)
         return 1
+    except FileNotFoundError as error:
+        if not error.filename or "/" in str(error.filename):
+            raise  # a file, not a program looked up on PATH
+        print(f"agent-screen: {error.filename} is not installed, see Install in the README", file=sys.stderr)
+        return 1

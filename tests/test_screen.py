@@ -70,6 +70,15 @@ class Screen(unittest.TestCase):
         for value, var in zip(ours, ("WAYLAND_DISPLAY", "DISPLAY", "SWAYSOCK")):
             self.assertNotEqual(value, os.environ.get(var))
 
+    def test_missing_program_is_named(self):
+        with tempfile.TemporaryDirectory() as tools:
+            for tool in ("env", "python3"):
+                os.symlink(shutil.which(tool), os.path.join(tools, tool))
+            result = call("shot", NAME, check=False, env={**os.environ, "PATH": tools})
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("grim is not installed", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+
     def test_run_passes_through(self):
         result = call("run", NAME, "--", "sh", "-c", "cat; echo err >&2; exit 7", check=False, input="in")
         self.assertEqual((result.stdout, result.stderr, result.returncode), ("in", "err\n", 7))
