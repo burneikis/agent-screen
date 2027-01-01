@@ -19,7 +19,7 @@ agent-screen stop NAME                      # also ends its apps
 Also `move drag scroll type key keydown keyup mousedown mouseup look windows`; see `agent-screen COMMAND -h`.
 
 - Name screens after project and task (`tdm-aim`). One app per screen: windows tile.
-- After `start`, tell the user: `agent-screen view NAME` to watch, `--control` to take over. Do not run it yourself unless asked.
+- After `start`, tell the user: `agent-screen view NAME` to watch, `--control` to take over, `agent-screen wall` for all screens. Do not run these yourself unless asked.
 - `stop` when done, unless the user is using it.
 - Games that capture the mouse: turn with `look NAME DX DY`, walk with `key NAME w --hold 800ms`.
 - Browsers: pass a fresh profile (`--user-data-dir=$(mktemp -d)`), or they open on the real desktop.

@@ -12,15 +12,19 @@ agent-screen view demo          # watch it; --control to take over
 agent-screen stop demo
 ```
 
+`agent-screen wall` opens a window to leave open: live previews of every running screen, sized
+to fit. Click one to watch it, Ctrl+click to control it.
+
 `agent-screen -h` lists every command.
 
 ## Install
 
 Needs Linux with systemd, sway, grim, wtype, dbus, Python 3.12+ and `xkbcli` (libxkbcommon).
-Sound isolation needs `pactl`. Watching needs `wayvnc` and TigerVNC:
+Sound isolation needs `pactl`. Watching needs `wayvnc` and TigerVNC, and the
+wall needs GTK 4 with PyGObject:
 
 ```sh
-sudo pacman -S --needed sway grim wtype libxkbcommon wayvnc tigervnc
+sudo pacman -S --needed sway grim wtype libxkbcommon wayvnc tigervnc gtk4 python-gobject
 ln -s "$PWD/bin/agent-screen" ~/.local/bin/
 ln -s "$PWD/skill" ~/.pi/agent/skills/agent-screen
 ```
@@ -38,7 +42,7 @@ X11 apps. Rendering uses the real GPU.
 - **Sound** goes to a silent sink per screen.
 - **D-Bus** is private, so single-instance apps do not open on your desktop.
 - **Cleanup**: `stop`, a crash, or an hour without use (`--idle`) ends the screen and every
-  app on it. A foreground `run` or an open viewer counts as use.
+  app on it. A foreground `run` or an open viewer counts as use; the wall does not.
 
 It isolates the display, not the machine: apps run as you, with your files.
 

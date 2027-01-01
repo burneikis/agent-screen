@@ -145,6 +145,37 @@ class Screen(unittest.TestCase):
             os.kill(pid, signal.SIGTERM)
 
 
+class Wall(unittest.TestCase):
+    def setUp(self):
+        try:
+            from agent_screen import wall
+        except paths.ScreenError as error:
+            self.skipTest(str(error))
+        self.wall = wall
+
+    def test_arrange(self):
+        for count in range(1, 8):
+            for width, height in ((1600, 400), (400, 1600), (1000, 700)):
+                tiles = self.wall.arrange([(1280, 720)] * count, width, height, 40)
+                self.assertEqual(len(tiles), count)
+                for x, y, w, h in tiles:
+                    self.assertTrue(x >= 0 and y >= 0 and x + w <= width + 1 and y + h <= height + 1)
+        row = self.wall.arrange([(1280, 720)] * 3, 1600, 400, 40)
+        self.assertEqual(len({y for _x, y, _w, _h in row}), 1)
+
+    def test_does_not_keep_screens_alive(self):
+        host, watched = NAME + "-host", NAME + "-watched"
+        call("start", host)
+        try:
+            call("run", "-d", host, "--", COMMAND, "wall")
+            call("wait", host, "Agent screens")
+            call("start", watched, "--idle", "4s")
+            self.assertTrue(until(lambda: not os.path.exists(paths.directory(watched)), 15))
+        finally:
+            call("stop", host)
+            call("stop", watched)
+
+
 class Lifetime(unittest.TestCase):
     def gone(self, name):
         return not os.path.exists(paths.directory(name)) and paths.sink(name) not in sinks()

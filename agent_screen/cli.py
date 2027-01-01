@@ -167,6 +167,11 @@ def view(args) -> int:
                                socket_path], stderr=subprocess.DEVNULL).returncode
 
 
+def wall(_args) -> int:
+    from . import wall  # only this command needs GTK
+    return wall.main()
+
+
 def list_screens(_args) -> None:
     for name in names():
         try:
@@ -269,6 +274,7 @@ def parser() -> argparse.ArgumentParser:
 
     p = add("view", view, "watch the screen in a window on the real desktop")
     p.add_argument("--control", action="store_true", help="also send your mouse and keyboard to it")
+    add("wall", wall, "keep a window open with live previews of all screens", named=False)
     add("env", env, 'print its environment, for eval "$(agent-screen env NAME)"')
     add("list", list_screens, "list running screens", named=False)
     p = add("stop", stop, "stop a screen and everything on it", named=False)
