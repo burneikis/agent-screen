@@ -88,7 +88,10 @@ def run(args) -> int:
         bus = env.pop("DBUS_SESSION_BUS_ADDRESS")  # systemd-run needs the real one
         env["DBUS_SESSION_BUS_ADDRESS"] = os.environ.get(
             "DBUS_SESSION_BUS_ADDRESS", f"unix:path={os.environ['XDG_RUNTIME_DIR']}/bus")
+        # An app that ignores the request to quit is killed after 4 seconds. This must stay well under
+        # the service's own TimeoutStopSec, or systemd kills the cleanup that waits for the app.
         argv = ["systemd-run", "--user", "--scope", "--quiet", "--collect", f"--slice={paths.slice_name(args.name)}",
+                "-p", "TimeoutStopSec=4",
                 "--", "env", *([] if args.real_bus else [f"DBUS_SESSION_BUS_ADDRESS={bus}"]), *command]
         if not args.detach:
             child = subprocess.Popen(argv, env=env)

@@ -189,6 +189,20 @@ class Lifetime(unittest.TestCase):
         self.assertTrue(until(lambda: self.gone(name)))
         self.assertTrue(until(lambda: subprocess.run(["pgrep", "-fx", "sleep 98765"], capture_output=True).returncode))
 
+    def test_stop_with_an_app_that_will_not_quit(self):
+        name = NAME + "-stubborn"
+        call("start", name)
+        call("run", "-d", name, "--", "sh", "-c", "trap '' TERM; exec sleep 98763")
+        stopping = subprocess.Popen([COMMAND, "stop", name], stdout=subprocess.DEVNULL)
+        try:
+            self.assertTrue(until(lambda: not os.path.exists(paths.path(name, "ctl.sock")), 2))
+            self.assertEqual(stopping.wait(9), 0)
+            self.assertTrue(self.gone(name))
+            self.assertTrue(subprocess.run(["pgrep", "-fx", "sleep 98763"], capture_output=True).returncode)
+        finally:
+            subprocess.run(["systemctl", "--user", "kill", "-s", "KILL", paths.slice_name(name)], capture_output=True)
+            stopping.wait(30)
+
     def test_idle(self):
         name = NAME + "-idle"
         call("start", name, "--idle", "2s")

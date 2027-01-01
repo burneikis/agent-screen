@@ -37,6 +37,9 @@ def pactl(*args: str) -> str:
 
 def cleanup(name: str) -> None:
     """Safe to run twice, and after a crash."""
+    # First, so a screen whose apps are slow to quit is not listed as running.
+    with contextlib.suppress(FileNotFoundError):
+        os.unlink(paths.path(name, "ctl.sock"))
     subprocess.run(["systemctl", "--user", "stop", paths.slice_name(name)], capture_output=True)
     for line in pactl("list", "short", "modules").splitlines():
         if f"sink_name={paths.sink(name)} " in line + " ":

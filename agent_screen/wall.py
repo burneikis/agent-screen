@@ -120,7 +120,7 @@ class Wall(Gtk.Application):
         try:
             info = paths.request(key[0], "info")
         except (OSError, paths.ScreenError):
-            GLib.idle_add(self.screens.pop, key, None)  # the next scan tries again
+            GLib.idle_add(self.forget, key)  # the next scan tries again
             return
         tile = Tile(key[0], (info["width"], info["height"]))
         GLib.idle_add(self.add, tile, ended)
@@ -128,16 +128,20 @@ class Wall(Gtk.Application):
         while not ended.wait(FRAME_PAUSE):
             self.visible.wait()
             try:
-                frame = subprocess.run(["grim", "-t", "ppm", "-"], env=env, capture_output=True, timeout=5).stdout
+                grim = subprocess.run(["grim", "-t", "ppm", "-"], env=env, capture_output=True, timeout=5)
             except subprocess.TimeoutExpired:
                 continue
-            if frame and frame != last:
+            frame = grim.stdout
+            if grim.returncode == 0 and frame != last:
                 last = frame
                 _magic, size, _depth, pixels = frame.split(b"\n", 3)
                 width, height = map(int, size.split())
                 texture = Gdk.MemoryTexture.new(width, height, Gdk.MemoryFormat.R8G8B8, GLib.Bytes.new(pixels), width * 3)
                 GLib.idle_add(tile.picture.set_paintable, texture)
         GLib.idle_add(self.remove, tile)
+
+    def forget(self, key: tuple[str, int]) -> None:
+        self.screens.pop(key, None)  # returns nothing: GLib repeats an idle call that returns a true value
 
     def add(self, tile: Tile, ended: threading.Event) -> None:
         if ended.is_set():
